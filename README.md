@@ -4,6 +4,8 @@ This repository holds a ready-to-use lesson on **sorting algorithms**: how compu
 
 Everything here can be used as it is. You do not need to install anything or know how to program to read the materials or use the visualiser.
 
+*Made with an AI assistant (Claude) during a teacher course on teaching with AI in Kraków, December 2026. See [About this project](#about-this-project) for details.*
+
 ## What is in here
 
 | File | What it is | Who it is for |
