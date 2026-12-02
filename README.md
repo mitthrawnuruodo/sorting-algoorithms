@@ -56,3 +56,9 @@ Reading and the visualiser need nothing but a browser. The programming exercise 
 - Visualiser: <https://sorting-algoorithms.netlify.app>
 - Exit quiz: <https://sorting-algoorithms.netlify.app/#quiz>
 - [Article](docs/article.md), [teacher guide](docs/teacher-guide.md) and [video script](docs/video-script.md)
+
+## About this project
+
+This lesson was made during *Learning Together: Teaching with AI, Tools & Techniques*, a course for teachers in Kraków in December 2026. The participants are teachers from many countries and subjects, and the course covers, among other things, Universal Design for Learning and designing student-centred lesson plans with AI.
+
+The materials are an example of what one teacher and an AI assistant (Claude, by Anthropic) can produce together in a single working session: an article, a teacher guide, a video script and an interactive visualiser, all built around one lesson plan. The teacher set the goals and made the teaching choices; the AI drafted the text and the code. The code examples and the timings in the teacher guide were tested by running them.
