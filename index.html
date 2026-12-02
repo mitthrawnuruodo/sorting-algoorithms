@@ -95,6 +95,8 @@ kbd{font-family:"JetBrains Mono",monospace;border:1px solid var(--line);border-r
 .score{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--ink);padding:12px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .score b{font-size:22px}
 [hidden]{display:none!important}
+.sub a,footer a{color:inherit;text-underline-offset:2px}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px 18px}
 @media(prefers-reduced-motion:reduce){.col{transition:none}}
 </style>
 </head>
@@ -103,7 +105,7 @@ kbd{font-family:"JetBrains Mono",monospace;border:1px solid var(--line);border-r
 <header>
   <div>
     <h1>Sorting visualiser</h1>
-    <p class="sub">Step through insertion sort, quicksort and a hybrid one line of code at a time.</p>
+    <p class="sub">Step through insertion sort, quicksort and a hybrid one line of code at a time. Part of a lesson on sorting: <a href="https://github.com/mitthrawnuruodo/sorting-algoorithms/blob/main/docs/article.md">read the article</a>.</p>
   </div>
   <nav aria-label="Views"><a href="#visualiser" id="tabV">Visualiser</a><a href="#quiz" id="tabQ">Exit quiz</a></nav>
 </header>
@@ -158,6 +160,7 @@ kbd{font-family:"JetBrains Mono",monospace;border:1px solid var(--line);border-r
   <div id="qs"></div>
   <div class="score"><span>Score: <b id="score">0 of 8</b> <span id="left"></span></span><button id="qReset" type="button">Start again</button></div>
 </main>
+<footer><span>Lesson materials:</span><a href="https://github.com/mitthrawnuruodo/sorting-algoorithms/blob/main/docs/article.md">Article</a><a href="https://github.com/mitthrawnuruodo/sorting-algoorithms/blob/main/docs/teacher-guide.md">Teacher guide</a><a href="https://github.com/mitthrawnuruodo/sorting-algoorithms/blob/main/docs/video-script.md">Video script</a><a href="https://github.com/mitthrawnuruodo/sorting-algoorithms">Source on GitHub</a></footer>
 </div>
 
 <script>
