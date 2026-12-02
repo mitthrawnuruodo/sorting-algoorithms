@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorting visualiser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, calm and exact
+   IDEA a scientific plate: the array drawn large like a specimen, callouts in two inks
+   PICTURE the live bar chart of the array with pivot, i and j labelled under the bars
+   COLOUR white ground, ink, carmine for the pivot and the held value, prussian for the compared element
+   TYPE Literata for text and headings, JetBrains Mono for code
+   LAYOUT laptop: stage left, code right, transport under the stage; phone: title, stage, transport, code */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--soft:light-dark(#5b6170,#a3a9b6);--line:light-dark(#dfe2e8,#2a2f39);--panel:light-dark(#f6f7f9,#161a21);--bar:light-dark(#c9ced8,#3a414e);--done:light-dark(#10131a,#e8eaef);--red:light-dark(#c1121f,#ff5a66);--blue:light-dark(#0b4f8a,#5aa7ec);--hi:light-dark(#fff1c2,#3b3216)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Literata,Georgia,serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600}
+.sub{color:var(--soft);margin:6px 0 0;font-size:15px}
+nav{display:flex;gap:4px;border:1px solid var(--line);border-radius:10px;padding:4px}
+nav a{padding:10px 16px;border-radius:7px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--soft)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft)}
+.controls input#data{width:min(320px,100%);font-family:"JetBrains Mono",monospace;font-size:15px}
+.controls input#thr{width:5em}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.presets span{font-size:13px;color:var(--soft);margin-right:4px}
+.presets button{min-height:36px;padding:4px 10px;font-size:14px;font-weight:400}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.held{min-height:32px;font-size:15px}
+.held b{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:2px 10px;margin-left:6px;font-family:"JetBrains Mono",monospace}
+.bars{display:flex;align-items:flex-end;gap:4px;height:clamp(200px,32vh,340px);border-bottom:2px solid var(--ink)}
+.col{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;height:100%;transition:opacity .2s}
+.bar{background:var(--bar);border-radius:4px 4px 0 0;position:relative;min-height:3px}
+.bar.sorted{background:color-mix(in srgb,var(--done) 35%,var(--bar))}
+.bar.fixed{background:var(--done)}
+.bar.cmp{background:var(--blue)}
+.bar.piv{background:var(--red)}
+.bar.hole{background:transparent;border:2px dashed var(--red);border-bottom:0;height:40%!important}
+.col.out{opacity:.3}
+.vals,.marks{display:flex;gap:4px}
+.vals div,.marks div{flex:1 1 0;text-align:center;font-family:"JetBrains Mono",monospace;font-size:14px;white-space:nowrap;overflow:hidden}
+.marks div{font-size:13px;font-weight:600;min-height:40px;line-height:1.3}
+.marks .p{color:var(--red)}.marks .j{color:var(--blue)}
+.idx{color:var(--soft);font-size:11px!important}
+.say{font-size:clamp(17px,2vw,20px);min-height:3em;margin:0}
+.stack{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--soft);overflow-wrap:anywhere;min-height:1.5em}
+.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.transport .play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:6.5em}
+.transport label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);margin-left:auto}
+input[type=range]{min-height:auto;padding:0;accent-color:var(--blue);width:120px}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px}
+.counts div{border-top:2px solid var(--ink);padding-top:4px;font-size:13px;color:var(--soft)}
+.counts b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.code{border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.fns{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.fns span{font-family:"JetBrains Mono",monospace;font-size:13px;padding:4px 8px;border-radius:6px;color:var(--soft);border:1px solid var(--line)}
+.fns span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+pre{margin:0;padding:10px 0;overflow-x:auto;font:13px/1.6 "JetBrains Mono",monospace}
+pre div{padding:0 14px;white-space:pre}
+pre div.on{background:var(--hi);box-shadow:inset 4px 0 0 var(--red)}
+.keys{font-size:13px;color:var(--soft);padding:10px 14px;border-top:1px solid var(--line);margin-top:auto}
+kbd{font-family:"JetBrains Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.warn{color:var(--red);font-size:14px;margin:6px 0 0}.warn:empty{display:none}
+:root.big body{font-size:20px}
+:root.big .bars{height:clamp(260px,46vh,520px)}
+:root.big .vals div{font-size:20px}
+:root.big .marks div{font-size:18px}
+:root.big .say{font-size:clamp(22px,2.6vw,28px)}
+:root.big pre{font-size:17px}
+:root.big .counts b{font-size:30px}
+#quiz{max-width:780px}
+.q{border-top:1px solid var(--line);padding:18px 0}
+.q h3{font-size:19px;margin:0 0 10px;line-height:1.3}
+.q button{display:block;width:100%;text-align:left;margin:6px 0;font-weight:400}
+.q button.right{border-color:var(--blue);box-shadow:inset 4px 0 0 var(--blue)}
+.q button.wrong{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.q button:disabled{cursor:default;color:var(--ink)}
+.fb{margin:8px 0 0;font-size:15px}
+.score{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--ink);padding:12px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.score b{font-size:22px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.col{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Sorting visualiser</h1>
+    <p class="sub">Step through insertion sort, quicksort and a hybrid one line of code at a time.</p>
+  </div>
+  <nav aria-label="Views"><a href="#visualiser" id="tabV">Visualiser</a><a href="#quiz" id="tabQ">Exit quiz</a></nav>
+</header>
+
+<main id="visualiser">
+  <div class="controls">
+    <label>Algorithm<select id="alg"><option value="ins">Insertion sort</option><option value="quick">Quicksort</option><option value="hyb">Hybrid quicksort</option></select></label>
+    <label id="pivWrap">Pivot<select id="piv"><option value="mid">Middle element</option><option value="last">Last element</option></select></label>
+    <label id="thrWrap">Threshold<input id="thr" type="number" min="1" max="20" value="4"></label>
+    <label>Array (up to 40 whole numbers)<input id="data" value="5, 2, 4, 6, 1, 3" inputmode="numeric" autocomplete="off"></label>
+    <button id="load" type="button">Load</button>
+    <button id="bigBtn" type="button" aria-pressed="false">Large text</button>
+  </div>
+  <div class="presets" id="presets"><span>Examples:</span></div>
+  <p class="warn" id="warn" role="alert"></p>
+
+  <div class="main">
+    <section class="stage" aria-label="Array">
+      <div class="held" id="held"></div>
+      <div class="bars" id="bars"></div>
+      <div class="vals" id="vals"></div>
+      <div class="marks" id="marks" aria-hidden="true"></div>
+      <div class="legend"><span><i style="background:var(--red)"></i>pivot / held value</span><span><i style="background:var(--blue)"></i>being compared</span><span><i style="background:var(--done)"></i>in final place</span><span><i style="background:color-mix(in srgb,var(--done) 35%,var(--bar))"></i>sorted part (insertion sort)</span></div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div class="stack" id="stack"></div>
+      <div class="transport">
+        <button id="first" type="button" aria-label="Back to start">|&lt; Start</button>
+        <button id="prev" type="button">&lt; Back</button>
+        <button id="play" type="button" class="play">Play</button>
+        <button id="next" type="button">Next &gt;</button>
+        <button id="last" type="button" aria-label="Jump to end">End &gt;|</button>
+        <label>Speed<input id="speed" type="range" min="1" max="10" value="4"></label>
+      </div>
+      <div class="counts">
+        <div>Step<b id="cStep">0</b></div>
+        <div>Comparisons<b id="cCmp">0</b></div>
+        <div>Shifts<b id="cSh">0</b></div>
+        <div>Swaps<b id="cSw">0</b></div>
+        <div>Recursion depth<b id="cDep">0</b></div>
+      </div>
+    </section>
+    <section class="code" aria-label="Code">
+      <div class="fns" id="fns"></div>
+      <pre id="code"></pre>
+      <div class="keys"><kbd>Right</kbd> or <kbd>PgDn</kbd> next step, <kbd>Left</kbd> or <kbd>PgUp</kbd> back, <kbd>Space</kbd> play or pause, <kbd>Home</kbd> start, <kbd>End</kbd> end. Presentation clickers work too.</div>
+    </section>
+  </div>
+</main>
+
+<main id="quiz" hidden>
+  <p>Eight questions on the lesson. Pick an answer to see whether it is right and why. Each question can be answered once; use Start again to retry.</p>
+  <div id="qs"></div>
+  <div class="score"><span>Score: <b id="score">0 of 8</b> <span id="left"></span></span><button id="qReset" type="button">Start again</button></div>
+</main>
+</div>
+
+<script>
+{
+const CODE = {
+  insertionSort: [
+    ['i0','export function insertionSort(arr, lo = 0, hi = arr.length - 1) {'],
+    ['i1','  for (let i = lo + 1; i <= hi; i++) {'],
+    ['i2','    const current = arr[i];'],
+    ['i3','    let j = i - 1;'],
+    ['ic','    // Shift larger elements one step right to make room'],
+    ['i4','    while (j >= lo && arr[j] > current) {'],
+    ['i5','      arr[j + 1] = arr[j];'],
+    ['i6','      j--;'],
+    ['ix','    }'],
+    ['i8','    arr[j + 1] = current;'],
+    ['iy','  }'],
+    ['i9','  return arr;'],
+    ['iz','}']
+  ],
+  partitionMid: [
+    ['p0','export function partition(arr, lo, hi) {'],
+    ['pc','  // Use the middle element as pivot, moved to the end'],
+    ['p1','  const mid = lo + Math.floor((hi - lo) / 2);'],
+    ['p2','  [arr[mid], arr[hi]] = [arr[hi], arr[mid]];'],
+    ['p3','  const pivot = arr[hi];'],
+    ['pe',''],
+    ['p4','  let i = lo; // arr[lo..i-1] holds elements smaller than the pivot'],
+    ['p5','  for (let j = lo; j < hi; j++) {'],
+    ['p6','    if (arr[j] < pivot) {'],
+    ['p7','      [arr[i], arr[j]] = [arr[j], arr[i]];'],
+    ['p8','      i++;'],
+    ['px','    }'],
+    ['py','  }'],
+    ['p9','  [arr[i], arr[hi]] = [arr[hi], arr[i]]; // pivot to its final place'],
+    ['pr','  return i;'],
+    ['pz','}']
+  ],
+  partitionLast: [
+    ['p0','export function partition(arr, lo, hi) {'],
+    ['p3','  const pivot = arr[hi]; // last element as pivot'],
+    ['pe',''],
+    ['p4','  let i = lo; // arr[lo..i-1] holds elements smaller than the pivot'],
+    ['p5','  for (let j = lo; j < hi; j++) {'],
+    ['p6','    if (arr[j] < pivot) {'],
+    ['p7','      [arr[i], arr[j]] = [arr[j], arr[i]];'],
+    ['p8','      i++;'],
+    ['px','    }'],
+    ['py','  }'],
+    ['p9','  [arr[i], arr[hi]] = [arr[hi], arr[i]]; // pivot to its final place'],
+    ['pr','  return i;'],
+    ['pz','}']
+  ],
+  quickSort: [
+    ['q0','export function quickSort(arr, lo = 0, hi = arr.length - 1) {'],
+    ['q1','  if (lo < hi) {'],
+    ['q2','    const p = partition(arr, lo, hi);'],
+    ['q3','    quickSort(arr, lo, p - 1);'],
+    ['q4','    quickSort(arr, p + 1, hi);'],
+    ['qx','  }'],
+    ['q5','  return arr;'],
+    ['qz','}']
+  ],
+  hybridSort: [
+    ['h0','export function hybridSort(arr, lo = 0, hi = arr.length - 1, threshold = 16) {'],
+    ['h1','  if (hi - lo + 1 <= threshold) {'],
+    ['h2','    insertionSort(arr, lo, hi);'],
+    ['h3','    return arr;'],
+    ['hx','  }'],
+    ['h4','  const p = partition(arr, lo, hi);'],
+    ['h5','  hybridSort(arr, lo, p - 1, threshold);'],
+    ['h6','  hybridSort(arr, p + 1, hi, threshold);'],
+    ['h7','  return arr;'],
+    ['hz','}']
+  ]
+};
+const FNS = {ins:['insertionSort'], quick:['quickSort','partition'], hyb:['hybridSort','partition','insertionSort']};
+const PRESETS = [
+  ['Article', [5,2,4,6,1,3]],
+  ['Try it 3', [9,4,7,1,8,2]],
+  ['Video: insertion', [7,3,9,1,5]],
+  ['Video: quicksort', [6,2,8,4,9,1,7]],
+  ['Random', null],
+  ['Nearly sorted', 'nearly'],
+  ['Sorted', 'sorted'],
+  ['Reversed', 'reversed'],
+  ['Few unique', 'few']
+];
+const MAX_STEPS = 20000;
+const $ = (id) => document.getElementById(id);
+let steps = [], pos = 0, timer = null;
+
+function gen(kind) {
+  const n = 14;
+  if (kind === 'sorted') return Array.from({length:n}, (_, i) => (i + 1) * 6);
+  if (kind === 'reversed') return Array.from({length:n}, (_, i) => (n - i) * 6);
+  if (kind === 'few') return Array.from({length:n}, () => 1 + Math.floor(Math.random() * 3) * 20);
+  const a = Array.from({length:n}, () => 1 + Math.floor(Math.random() * 99));
+  if (kind === 'nearly') { a.sort((x, y) => x - y); const i = 3 + Math.floor(Math.random() * 8); [a[i], a[i + 2]] = [a[i + 2], a[i]]; }
+  return a;
+}
+
+function build(input, alg, pivMode, thr) {
+  const a = input.slice();
+  const out = [];
+  const fixed = new Set();
+  const stack = [];
+  let cmp = 0, sw = 0, sh = 0, depth = 0, held = null, range = null, marks = {}, sortedEnd = -1, fn = '';
+  const snap = (line, msg) => {
+    if (out.length >= MAX_STEPS) throw new Error('too many steps');
+    out.push({a: a.slice(), fn, line, msg, marks: {...marks}, range: range && range.slice(), fixed: [...fixed], held, cmp, sw, sh, depth, stack: stack.slice(), sortedEnd});
+  };
+  const swap = (x, y) => { [a[x], a[y]] = [a[y], a[x]]; sw++; };
+
+  function insertion(lo, hi) {
+    fn = 'insertionSort'; range = [lo, hi]; marks = {}; sortedEnd = lo;
+    snap('i0', `insertionSort(arr, ${lo}, ${hi}): the first element on its own counts as sorted.`);
+    for (let i = lo + 1; i <= hi; i++) {
+      marks = {i}; snap('i1', `i = ${i}. Next element to insert: ${a[i]}.`);
+      held = a[i]; a[i] = null; marks = {i};
+      snap('i2', `Lift out current = ${held}, leaving a gap at index ${i}.`);
+      let j = i - 1; marks = {i, j}; snap('i3', `j = ${j}: start comparing with the element just left of the gap.`);
+      while (true) {
+        if (j < lo) { marks = {i}; snap('i4', `j = ${j} is past the start of the range, so stop.`); break; }
+        cmp++; marks = {i, j, cmpAt: j};
+        if (a[j] > held) {
+          snap('i4', `Is ${a[j]} > ${held}? Yes.`);
+          a[j + 1] = a[j]; a[j] = null; sh++;
+          snap('i5', `Shift ${a[j + 1]} one step right. The gap moves to index ${j}.`);
+          j--; marks = {i, j}; snap('i6', `j = ${j}.`);
+        } else {
+          snap('i4', `Is ${a[j]} > ${held}? No, so ${held} belongs just right of it.`);
+          break;
+        }
+      }
+      a[j + 1] = held; const v = held; held = null; sortedEnd = i; marks = {placed: j + 1};
+      snap('i8', `Place ${v} in the gap at index ${j + 1}. Indexes ${lo} to ${i} are now sorted.`);
+    }
+    marks = {}; snap('i9', `Range ${lo} to ${hi} is sorted.`);
+    sortedEnd = -1;
+  }
+
+  function partition(lo, hi) {
+    fn = 'partition'; range = [lo, hi]; marks = {};
+    snap('p0', `partition(arr, ${lo}, ${hi})`);
+    if (pivMode === 'mid') {
+      const mid = lo + Math.floor((hi - lo) / 2);
+      marks = {mid, pivot: mid}; snap('p1', `mid = ${mid}, so the pivot is ${a[mid]}.`);
+      swap(mid, hi); marks = {pivot: hi};
+      snap('p2', mid === hi ? `The pivot is already at the end.` : `Swap the pivot ${a[hi]} to the end, out of the way.`);
+    }
+    const pivot = a[hi]; marks = {pivot: hi};
+    snap('p3', `pivot = ${pivot}.`);
+    let i = lo; marks = {pivot: hi, i};
+    snap('p4', `i = ${i}. The smaller-than-pivot zone (left of i) is empty.`);
+    for (let j = lo; j < hi; j++) {
+      marks = {pivot: hi, i, j}; snap('p5', `j = ${j}.`);
+      cmp++; marks = {pivot: hi, i, j, cmpAt: j};
+      if (a[j] < pivot) {
+        snap('p6', `Is ${a[j]} < ${pivot}? Yes, it belongs in the zone.`);
+        const msg = i === j ? `Swap arr[${i}] with itself: ${a[j]} is already at the edge of the zone.` : `Swap ${a[j]} into the zone at index ${i}.`;
+        swap(i, j); marks = {pivot: hi, i, j}; snap('p7', msg);
+        i++; marks = {pivot: hi, i, j}; snap('p8', `i = ${i}. The zone now covers indexes ${lo} to ${i - 1}.`);
+      } else {
+        snap('p6', `Is ${a[j]} < ${pivot}? No, leave it where it is.`);
+      }
+    }
+    swap(i, hi); fixed.add(i); marks = {pivot: i, i};
+    snap('p9', `Swap the pivot into index ${i}. ${pivot} is now in its final place.`);
+    snap('pr', `return ${i}`);
+    return i;
+  }
+
+  function quick(lo, hi) {
+    stack.push(`quickSort(${lo}, ${hi})`); depth = Math.max(depth, stack.length);
+    fn = 'quickSort'; range = [lo, hi]; marks = {};
+    snap('q0', `quickSort(arr, ${lo}, ${hi})`);
+    if (lo < hi) {
+      snap('q1', `lo < hi: ${hi - lo + 1} elements, so partition them.`);
+      const p = partition(lo, hi);
+      fn = 'quickSort'; range = [lo, hi]; marks = {pivot: p};
+      snap('q2', `p = ${p}. Now sort the left part, ${lo} to ${p - 1}.`);
+      quick(lo, p - 1);
+      fn = 'quickSort'; range = [lo, hi]; marks = {pivot: p};
+      snap('q4', `Back in quickSort(${lo}, ${hi}). Now sort the right part, ${p + 1} to ${hi}.`);
+      quick(p + 1, hi);
+    } else {
+      if (lo === hi) fixed.add(lo);
+      snap('q1', lo === hi ? `One element: already sorted.` : `Empty range: nothing to do.`);
+    }
+    stack.pop();
+  }
+
+  function hybrid(lo, hi) {
+    stack.push(`hybridSort(${lo}, ${hi})`); depth = Math.max(depth, stack.length);
+    fn = 'hybridSort'; range = [lo, hi]; marks = {};
+    snap('h0', `hybridSort(arr, ${lo}, ${hi}, ${thr})`);
+    const size = hi - lo + 1;
+    if (size <= thr) {
+      snap('h1', `${Math.max(size, 0)} element${size === 1 ? '' : 's'}, not more than the threshold ${thr}: hand over to insertion sort.`);
+      if (size > 1) insertion(lo, hi);
+      for (let k = lo; k <= hi; k++) fixed.add(k);
+      fn = 'hybridSort'; range = [lo, hi]; marks = {};
+      snap('h3', size > 0 ? `Range ${lo} to ${hi} is sorted and final.` : `Empty range: nothing to do.`);
+      stack.pop(); return;
+    }
+    snap('h1', `${size} elements, more than the threshold ${thr}: partition as quicksort does.`);
+    const p = partition(lo, hi);
+    fn = 'hybridSort'; range = [lo, hi]; marks = {pivot: p};
+    snap('h4', `p = ${p}. Now the left part, ${lo} to ${p - 1}.`);
+    hybrid(lo, p - 1);
+    fn = 'hybridSort'; range = [lo, hi]; marks = {pivot: p};
+    snap('h6', `Back in hybridSort(${lo}, ${hi}). Now the right part, ${p + 1} to ${hi}.`);
+    hybrid(p + 1, hi);
+    stack.pop();
+  }
+
+  fn = FNS[alg][0];
+  snap(null, `Start: ${a.length} elements. Press Next or the Right arrow key to step.`);
+  try {
+    if (alg === 'ins') insertion(0, a.length - 1);
+    else if (alg === 'quick') quick(0, a.length - 1);
+    else hybrid(0, a.length - 1);
+    for (let k = 0; k < a.length; k++) fixed.add(k);
+    range = null; marks = {}; fn = FNS[alg][0]; stack.length = 0;
+    snap(null, `Done. Sorted with ${cmp} comparisons, ${sh} shifts and ${sw} swaps.`);
+  } catch (e) {
+    $('warn').textContent = `Stopped after ${MAX_STEPS} steps. Use a shorter array.`;
+  }
+  return out;
+}
+
+function codeFor(name) {
+  if (name === 'partition') return $('piv').value === 'last' ? CODE.partitionLast : CODE.partitionMid;
+  return CODE[name];
+}
+
+function render() {
+  const s = steps[pos]; if (!s) return;
+  const n = s.a.length;
+  const max = Math.max(1, ...s.a.filter((v) => v !== null), s.held ?? 0);
+  const fx = new Set(s.fixed);
+  let bars = '', vals = '', mk = '';
+  for (let k = 0; k < n; k++) {
+    const v = s.a[k];
+    const out = s.range && (k < s.range[0] || k > s.range[1]);
+    let cls = 'bar';
+    if (v === null) cls += ' hole';
+    else if (k === s.marks.pivot) cls += ' piv';
+    else if (k === s.marks.cmpAt) cls += ' cmp';
+    else if (fx.has(k)) cls += ' fixed';
+    else if (s.sortedEnd >= 0 && s.range && k >= s.range[0] && k <= s.sortedEnd) cls += ' sorted';
+    const h = v === null ? 40 : Math.max(2, (v / max) * 100);
+    bars += `<div class="col${out ? ' out' : ''}"><div class="${cls}" style="height:${h}%"></div></div>`;
+    vals += `<div>${v === null ? '_' : v}</div>`;
+    const labels = [];
+    if (k === s.marks.pivot) labels.push('<span class="p">pivot</span>');
+    if (k === s.marks.mid && s.marks.mid !== s.marks.pivot) labels.push('mid');
+    if (k === s.marks.i) labels.push('i');
+    if (k === s.marks.j) labels.push('<span class="j">j</span>');
+    mk += `<div>${labels.join('<br>')}<br><span class="idx">${k}</span></div>`;
+  }
+  $('bars').innerHTML = bars; $('vals').innerHTML = vals; $('marks').innerHTML = mk;
+  $('held').innerHTML = s.held !== null ? `Holding current:<b>${s.held}</b>` : '';
+  $('say').textContent = s.msg;
+  $('stack').textContent = s.stack.length ? 'Call stack: ' + s.stack.join(' > ') : '';
+  $('cStep').textContent = `${pos} / ${steps.length - 1}`;
+  $('cCmp').textContent = s.cmp; $('cSh').textContent = s.sh; $('cSw').textContent = s.sw; $('cDep').textContent = s.depth;
+  const alg = $('alg').value;
+  $('fns').innerHTML = FNS[alg].map((f) => `<span class="${f === s.fn ? 'on' : ''}">${f}</span>`).join('');
+  $('code').innerHTML = codeFor(s.fn).map(([key, text]) => `<div class="${key === s.line ? 'on' : ''}">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') || ' '}</div>`).join('');
+  $('play').textContent = timer ? 'Pause' : (pos >= steps.length - 1 ? 'Replay' : 'Play');
+}
+
+function go(k) { pos = Math.max(0, Math.min(steps.length - 1, k)); render(); if (pos >= steps.length - 1) stop(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; $('say').setAttribute('aria-live', 'polite'); } render(); }
+function play() {
+  if (timer) { stop(); return; }
+  if (pos >= steps.length - 1) pos = 0;
+  $('say').setAttribute('aria-live', 'off');
+  const ms = 1600 / Number($('speed').value);
+  timer = setInterval(() => go(pos + 1), ms);
+  render();
+}
+
+function parse() {
+  const nums = $('data').value.split(/[^0-9-]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+  if (nums.length < 2) { $('warn').textContent = 'Enter at least two whole numbers, separated by commas or spaces.'; return null; }
+  if (nums.length > 40) { $('warn').textContent = 'At most 40 numbers; the first 40 are used.'; return nums.slice(0, 40).map((v) => Math.max(0, Math.min(999, v))); }
+  if (nums.some((v) => v < 0 || v > 999)) $('warn').textContent = 'Values are limited to 0 to 999.';
+  return nums.map((v) => Math.max(0, Math.min(999, v)));
+}
+
+function load() {
+  stop(); $('warn').textContent = '';
+  const arr = parse(); if (!arr) return;
+  const alg = $('alg').value;
+  const thr = Math.max(1, Math.min(20, Math.floor(Number($('thr').value) || 4)));
+  $('thr').value = thr;
+  $('pivWrap').hidden = alg === 'ins';
+  $('thrWrap').hidden = alg !== 'hyb';
+  steps = build(arr, alg, $('piv').value, thr);
+  pos = 0; render();
+}
+
+$('presets').insertAdjacentHTML('beforeend', PRESETS.map(([name], k) => `<button type="button" data-k="${k}">${name}</button>`).join(''));
+$('presets').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [name, val] = PRESETS[Number(b.dataset.k)];
+  const arr = Array.isArray(val) ? val : gen(val);
+  if (name === 'Video: insertion') $('alg').value = 'ins';
+  if (name === 'Video: quicksort' || name === 'Try it 3') $('alg').value = 'quick';
+  $('data').value = arr.join(', ');
+  load();
+});
+$('load').addEventListener('click', load);
+$('data').addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });
+['alg', 'piv', 'thr'].forEach((id) => $(id).addEventListener('change', load));
+$('first').addEventListener('click', () => { stop(); go(0); });
+$('prev').addEventListener('click', () => { stop(); go(pos - 1); });
+$('next').addEventListener('click', () => { stop(); go(pos + 1); });
+$('last').addEventListener('click', () => { stop(); go(steps.length - 1); });
+$('play').addEventListener('click', play);
+$('speed').addEventListener('input', () => { if (timer) { stop(); play(); } });
+$('bigBtn').addEventListener('click', () => {
+  const on = document.documentElement.classList.toggle('big');
+  $('bigBtn').setAttribute('aria-pressed', String(on));
+});
+document.addEventListener('keydown', (e) => {
+  if ($('visualiser').hidden) return;
+  if (e.target.closest('input, select, textarea')) return;
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); stop(); go(pos + 1); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); stop(); go(pos - 1); }
+  else if (k === ' ' && !e.target.closest('button')) { e.preventDefault(); play(); }
+  else if (k === 'Home') { e.preventDefault(); stop(); go(0); }
+  else if (k === 'End') { e.preventDefault(); stop(); go(steps.length - 1); }
+});
+
+// Quiz
+const QUIZ = [
+  ['What must be true for binary search to work?', ['The array is sorted', 'The array has no duplicates', 'The array length is a power of two', 'The array contains only numbers'], 0, 'Binary search throws away half the range based on a comparison with the middle element. That only works if everything to one side is smaller.'],
+  ['You will search an unsorted list of n elements exactly once. What is fastest?', ['Linear search', 'Sort it first, then use binary search', 'Both take about the same time', 'Binary search on the unsorted list'], 0, 'One linear search is O(n). Sorting alone is O(n log n), which is already more than the whole linear search.'],
+  ['How long does insertion sort take on an array of n elements that is already sorted?', ['O(1)', 'O(n)', 'O(n log n)', 'O(n^2)'], 1, 'Each element is compared once with its left neighbour and never moves: n - 1 comparisons.'],
+  ['partition(arr, lo, hi) has just returned index p. What is guaranteed?', ['The whole range lo..hi is now sorted', 'The pivot is at p in its final position, with only smaller elements before it', 'The parts on each side of p have the same size', 'The pivot was the median of the range'], 1, 'Partition only places the pivot. Both sides are still unsorted, and their sizes depend on the pivot.'],
+  ['What makes quicksort take O(n^2) time?', ['The array is very large', 'The pivot is again and again the smallest or largest element in its range', 'The array is already sorted, with the middle element as pivot', 'Using recursion instead of a loop'], 1, 'An extreme pivot leaves one side empty, so the recursion goes n levels deep instead of about log2(n). Try it: Quicksort, pivot Last element, the Sorted example, and watch the recursion depth.'],
+  ['Which of the sorts in this lesson, as written, is stable?', ['Insertion sort', 'Quicksort', 'Both', 'Neither'], 0, 'Insertion sort never moves an element past an equal one (it uses >, not >=). Quicksort\'s long-distance swaps can.'],
+  ['Why does timeSort copy the data before every timed run?', ['Because the sorts work in place, so a reused array would already be sorted in later runs', 'Because copying helps the JIT compiler optimise the sort', 'Because performance.now() only works on new arrays', 'To save memory'], 0, 'The sorts change the array they are given. Without a copy, every run after the first would sort already sorted data.'],
+  ['Why is the hybrid faster than plain quicksort on random data?', ['Insertion sort is O(n log n) on small arrays', 'It replaces many recursive calls on tiny partitions with one fast loop', 'It chooses better pivots', 'It is stable'], 1, 'Below the threshold, insertion sort\'s single loop is cheaper than many function calls. Pivots and stability are the same as in quicksort.']
+];
+let answers = [];
+function renderQuiz() {
+  $('qs').innerHTML = QUIZ.map(([q, opts], qi) => `<div class="q" data-q="${qi}"><h3>${qi + 1}. ${q}</h3>${opts.map((o, oi) => `<button type="button" data-o="${oi}">${'abcd'[oi]}) ${o}</button>`).join('')}<p class="fb" aria-live="polite"></p></div>`).join('');
+  answers = QUIZ.map(() => null); score();
+}
+function score() {
+  const done = answers.filter((a) => a !== null).length;
+  const right = answers.filter((a, i) => a === QUIZ[i][2]).length;
+  $('score').textContent = `${right} of ${QUIZ.length}`;
+  $('left').textContent = done < QUIZ.length ? `(${QUIZ.length - done} left)` : '';
+}
+$('qs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const box = b.closest('.q'); const qi = Number(box.dataset.q); const oi = Number(b.dataset.o);
+  if (answers[qi] !== null) return;
+  answers[qi] = oi;
+  const right = QUIZ[qi][2];
+  box.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === right) x.classList.add('right'); else if (k === oi) x.classList.add('wrong'); });
+  box.querySelector('.fb').textContent = (oi === right ? 'Correct. ' : `Not quite: the answer is ${'abcd'[right]}. `) + QUIZ[qi][3];
+  score();
+});
+$('qReset').addEventListener('click', renderQuiz);
+
+function route() {
+  const quiz = location.hash === '#quiz';
+  $('quiz').hidden = !quiz; $('visualiser').hidden = quiz;
+  $('tabQ').toggleAttribute('aria-current', quiz); $('tabV').toggleAttribute('aria-current', !quiz);
+  if (quiz) { $('tabQ').setAttribute('aria-current', 'page'); $('tabV').removeAttribute('aria-current'); }
+  else { $('tabV').setAttribute('aria-current', 'page'); $('tabQ').removeAttribute('aria-current'); stop(); }
+  if (quiz) stop();
+}
+window.addEventListener('hashchange', route);
+
+renderQuiz();
+route();
+load();
+}
+</script>
+</body>
+</html>
