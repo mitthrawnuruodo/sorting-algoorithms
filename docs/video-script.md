@@ -8,7 +8,7 @@ A companion explainer of about 16 minutes. It covers the same ideas as the artic
 | --- | --- |
 | Length | About 16 minutes in six segments; each segment works as a standalone clip |
 | Presenters | One host (H). Segment 4 adds a second voice (G, a guest or colleague) for a short conversation; it can be done solo as a monologue |
-| Visuals | Talking head or voice-over, physical props (cards, paper, people), and screen recordings of the [sorting visualiser](https://claude.ai/artifact/TGXNdMiQREbcrkWRckiiui) (the *Video: insertion* and *Video: quicksort* example buttons load the arrays used below) |
+| Visuals | Talking head or voice-over, physical props (cards, paper, people), and screen recordings of the [sorting visualiser](https://sorting-algoorithms.netlify.app) (the *Video: insertion* and *Video: quicksort* example buttons load the arrays used below) |
 | Visualiser settings | Large-text mode on, speed set to slow, step manually with the arrow keys (or a presentation clicker) so the narration controls the pace |
 | Examples | Deliberately different from the article: insertion sort uses `[7, 3, 9, 1, 5]`, quicksort uses `[6, 2, 8, 4, 9, 1, 7]` |
 

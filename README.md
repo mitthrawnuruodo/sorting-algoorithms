@@ -8,14 +8,14 @@ Everything here can be used as it is. You do not need to install anything or kno
 
 | File | What it is | Who it is for |
 | --- | --- | --- |
-| `index.html` | **The sorting visualiser.** An interactive web page that shows, step by step, how each sorting method moves the numbers around. It also contains an 8-question quiz. | Everyone |
-| `docs/article.md` | **The article.** The main lesson text: explanations, examples, short activities, the main exercise, the quiz and the answers. | Learners (and teachers as lecture notes) |
-| `docs/teacher-guide.md` | **The teacher guide.** A 2.5-hour lesson plan with timings, tips for teaching in class and online, sample results and model answers. | Teachers |
-| `docs/video-script.md` | **The video script.** A script for a 16-minute companion video that explains the same ideas with everyday examples. | Whoever records the video |
+| [`index.html`](https://sorting-algoorithms.netlify.app) | **The sorting visualiser.** An interactive web page that shows, step by step, how each sorting method moves the numbers around. It also contains an 8-question quiz. | Everyone |
+| [`docs/article.md`](docs/article.md) | **The article.** The main lesson text: explanations, examples, short activities, the main exercise, the quiz and the answers. | Learners (and teachers as lecture notes) |
+| [`docs/teacher-guide.md`](docs/teacher-guide.md) | **The teacher guide.** A 2.5-hour lesson plan with timings, tips for teaching in class and online, sample results and model answers. | Teachers |
+| [`docs/video-script.md`](docs/video-script.md) | **The video script.** A script for a 16-minute companion video that explains the same ideas with everyday examples. | Whoever records the video |
 
 ## How to use the visualiser
 
-**Online:** open the website this repository is published to. The visualiser is the front page.
+**Online:** open <https://sorting-algoorithms.netlify.app>. The quiz is at <https://sorting-algoorithms.netlify.app/#quiz>.
 
 **On your own computer:** download `index.html` and double-click it. It opens in your web browser and works without an internet connection (it just uses a plainer font).
 
@@ -51,6 +51,8 @@ The `.md` files in the `docs` folder are written in Markdown, a simple text form
 
 Reading and the visualiser need nothing but a browser. The programming exercise in section 6 of the article needs [Node.js](https://nodejs.org/) version 18 or newer, plus a code editor. All code is plain JavaScript with no extra libraries.
 
-## A note on links
+## Links
 
-Some links inside the documents still point to the earlier versions of these files on claude.ai. They will be updated to point to this repository and its website.
+- Visualiser: <https://sorting-algoorithms.netlify.app>
+- Exit quiz: <https://sorting-algoorithms.netlify.app/#quiz>
+- [Article](docs/article.md), [teacher guide](docs/teacher-guide.md) and [video script](docs/video-script.md)

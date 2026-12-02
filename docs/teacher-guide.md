@@ -6,9 +6,9 @@ The lesson has four parts. This guide is for the teacher; the other three are fo
 
 | Material | For | Use it for |
 | --- | --- | --- |
-| [Article: Sorting algorithms](https://claude.ai/artifact/TLLs78RezcwqVHGw6LAnjJ) | Learners | Main text, all code, Try it activities, the exercise, exit quiz and answers. Doubles as lecture notes |
-| [Sorting visualiser](https://claude.ai/artifact/TGXNdMiQREbcrkWRckiiui) | Everyone | Step-through of insertion sort, quicksort (middle or last pivot) and the hybrid, with code highlighting and counters. Projector in class, self-study online, screen recording for the video. The interactive exit quiz is on its [quiz tab](https://claude.ai/artifact/TGXNdMiQREbcrkWRckiiui#quiz) |
-| [Companion video script](https://claude.ai/artifact/MoRkGhKtnKNUZLxH5GJKyr) | Teacher, to record | A 16-minute explainer with different examples from the article |
+| [Article: Sorting algorithms](article.md) | Learners | Main text, all code, Try it activities, the exercise, exit quiz and answers. Doubles as lecture notes |
+| [Sorting visualiser](https://sorting-algoorithms.netlify.app) | Everyone | Step-through of insertion sort, quicksort (middle or last pivot) and the hybrid, with code highlighting and counters. Projector in class, self-study online, screen recording for the video. The interactive exit quiz is on its [quiz tab](https://sorting-algoorithms.netlify.app/#quiz) |
+| [Companion video script](video-script.md) | Teacher, to record | A 16-minute explainer with different examples from the article |
 | This teacher guide | Teacher | Timeline, delivery notes, model answers and sample results |
 
 **Visualiser tips for class:** switch on *Large text*, step with the arrow keys or a presentation clicker, and use the example buttons to load the exact arrays from the article (*Article*, *Try it 3*) and the video. To demo the worst case, choose Quicksort, pivot *Last element*, the *Sorted* example, and jump to the end: recursion depth equals the array length.

@@ -26,7 +26,7 @@ The exit quiz and self-check at the end let you test yourself against each of th
 The lesson has three parts that work together:
 
 - **This article** is the main text. Read it in order and run every code example yourself.
-- **The sorting visualiser** ([open it here](https://claude.ai/artifact/TGXNdMiQREbcrkWRckiiui)) lets you step through insertion sort and quicksort one comparison at a time. Use it whenever a trace table here feels abstract. It also contains the interactive version of the exit quiz.
+- **The sorting visualiser** ([open it here](https://sorting-algoorithms.netlify.app)) lets you step through insertion sort and quicksort one comparison at a time. Use it whenever a trace table here feels abstract. It also contains the interactive version of the exit quiz.
 - **The companion video** explains the same ideas with different examples. Watch it before the article for an overview, or afterwards to see the topic from another angle.
 
 ### Try it activities: in class or on your own
@@ -406,7 +406,7 @@ Compare your predictions from Task 2 with what happened. Where you were wrong is
 
 ## 7. Exit quiz and self-check
 
-Eight questions, one answer each. Answer all eight before checking. The [interactive version in the visualiser](https://claude.ai/artifact/TGXNdMiQREbcrkWRckiiui#quiz) marks your answers and explains them.
+Eight questions, one answer each. Answer all eight before checking. The [interactive version in the visualiser](https://sorting-algoorithms.netlify.app/#quiz) marks your answers and explains them.
 
 **1. What must be true for binary search to work?**
 
